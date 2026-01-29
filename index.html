@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>주식 초보 종목 추천</title>
+    <meta
+      name="description"
+      content="몇 가지 질문에 답하면 성향에 맞는 종목/ETF 후보를 추천해주는 초보용 웹사이트(오프라인 동작)"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">본문 바로가기</a>
+
+    <header class="ytTop" aria-label="상단 바">
+      <div class="ytTopInner">
+        <div class="brand" aria-label="브랜드">
+          <span class="play" aria-hidden="true"></span>
+          <span class="brandText">StockStarter</span>
+        </div>
+
+        <div class="search" role="search" aria-label="검색(장식)">
+          <input
+            class="searchInput"
+            type="text"
+            value="주식 초보 종목 추천"
+            aria-label="검색어(장식)"
+            readonly
+          />
+          <button class="searchBtn" type="button" aria-label="검색(장식)">
+            검색
+          </button>
+        </div>
+
+        <div class="chip" aria-label="투자 유의">NFA</div>
+      </div>
+    </header>
+
+    <main class="wrap" id="main">
+      <header class="pageHeader">
+        <h1>주식 초보 종목 추천</h1>
+        <p class="sub">
+          몇 가지 질문에 답하면 <strong>성향에 맞는 후보</strong>를 골라드려요. (투자 조언 아님)
+        </p>
+      </header>
+
+      <section class="card" aria-label="간단 설문">
+        <form id="quiz" class="quiz" autocomplete="off">
+          <div class="grid2">
+            <label class="field">
+              <span class="label">시장</span>
+              <select class="control" id="qMarket">
+                <option value="kr" selected>국내(한국)</option>
+                <option value="us">미국</option>
+                <option value="mix">둘 다</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span class="label">투자 방식</span>
+              <select class="control" id="qVehicle">
+                <option value="etf" selected>ETF 위주(초보 추천)</option>
+                <option value="stock">개별 종목 위주</option>
+                <option value="mix">혼합</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span class="label">위험 성향</span>
+              <select class="control" id="qRisk">
+                <option value="conservative" selected>보수적(변동성 싫음)</option>
+                <option value="balanced">중립</option>
+                <option value="aggressive">공격적(변동성 감수)</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span class="label">투자 기간</span>
+              <select class="control" id="qHorizon">
+                <option value="long" selected>장기(3년+)</option>
+                <option value="mid">중기(6개월~3년)</option>
+                <option value="short">단기(6개월 미만)</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span class="label">관심 테마</span>
+              <select class="control" id="qTheme">
+                <option value="core" selected>기본/분산(시장 전체)</option>
+                <option value="dividend">배당/가치</option>
+                <option value="tech">기술/AI</option>
+                <option value="semis">반도체</option>
+                <option value="battery">2차전지</option>
+                <option value="health">헬스케어</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span class="label">목표</span>
+              <select class="control" id="qGoal">
+                <option value="simple" selected>간단히 시작하기</option>
+                <option value="learn">공부하면서 직접 고르기</option>
+                <option value="income">현금흐름(배당)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row">
+            <p class="sub note">
+              추천은 <strong>예시 후보</strong>이며, 수수료/환율/세금/리스크를
+              반드시 확인하세요.
+            </p>
+            <div class="actions">
+              <button class="btn primary" id="btnRecommend" type="submit">
+                추천 받기
+              </button>
+              <button class="btn" id="btnCopy" type="button">복사</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section class="card" aria-label="추천 결과">
+        <div class="row">
+          <div class="resultHead">
+            <h2 class="h2">추천 후보</h2>
+            <p class="sub" id="resultSummary">설문을 입력하면 후보를 보여드려요.</p>
+          </div>
+          <div class="actions">
+            <button class="btn" id="btnSave" type="button">저장</button>
+          </div>
+        </div>
+
+        <div class="result" id="result" aria-live="polite"></div>
+
+        <div class="row meta">
+          <div class="seedline">
+            <span class="label">생성 시간</span>
+            <span id="generatedAt">-</span>
+          </div>
+          <div class="seedline">
+            <span class="label">복사용</span>
+            <pre class="mono numbersPre" id="numbersText">-</pre>
+          </div>
+        </div>
+
+        <details class="details" id="disclaimer">
+          <summary>중요 안내(꼭 읽기)</summary>
+          <div class="detailsBody">
+            <ul class="list">
+              <li>
+                본 사이트는 <strong>투자자문/추천이 아닌 학습용</strong> 예시입니다.
+              </li>
+              <li>
+                단일 종목 집중은 손실이 커질 수 있어요. 초보는
+                <strong>분산(ETF)</strong>부터 권장합니다.
+              </li>
+              <li>
+                해외 투자 시 <strong>환율/세금</strong> 영향이 큽니다.
+              </li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <section class="card" aria-label="히스토리">
+        <div class="row historyHeader">
+          <h2>히스토리</h2>
+          <div class="actions">
+            <button class="btn danger" id="btnClear" type="button">
+              전체 삭제
+            </button>
+          </div>
+        </div>
+
+        <ol class="history" id="history"></ol>
+        <p class="hint" id="historyHint">
+          추천을 만든 뒤 ‘저장’을 누르면 결과가 브라우저에 보관돼요.
+        </p>
+      </section>
+
+      <footer class="footer">
+        <span>오프라인에서도 동작 (정적 페이지)</span>
+        <span class="dot">•</span>
+        <span class="mono">index.html / app.js</span>
+      </footer>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
